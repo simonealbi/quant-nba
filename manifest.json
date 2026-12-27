@@ -1,0 +1,24 @@
+{
+  "name": "Quant Terminal • Primo Tiro Libero NBA",
+  "short_name": "Quant NBA",
+  "description": "Dashboard previsionale NBA Primo Tiro Libero con modello Blend JB e Stop-Loss Step 4.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%23090d16'/%3E%3Crect x='14' y='14' width='164' height='164' rx='28' fill='%23111827' stroke='%2310b981' stroke-width='6'/%3E%3Ctext x='96' y='118' font-family='Arial,sans-serif' font-size='72' font-weight='bold' text-anchor='middle' fill='%2310b981'%3EFT%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23090d16'/%3E%3Crect x='36' y='36' width='440' height='440' rx='72' fill='%23111827' stroke='%2310b981' stroke-width='16'/%3E%3Ctext x='256' y='310' font-family='Arial,sans-serif' font-size='190' font-weight='bold' text-anchor='middle' fill='%2310b981'%3EFT%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

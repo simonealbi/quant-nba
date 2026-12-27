@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Quant NBA" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Quant Terminal • Primo Tiro Libero NBA 2026/27</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js per la Curva Equity interattiva -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          colors: {
+            terminal: {
+              bg: '#090d16',
+              card: '#111827',
+              border: '#1e293b',
+              hover: '#172033'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #090d16;
+      color: #f1f5f9;
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(99, 102, 241, 0.08), transparent 36%),
+        radial-gradient(circle at 88% 8%, rgba(16, 185, 129, 0.07), transparent 34%);
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Rimozione frecce input numerici */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #090d16;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    .toast-anim {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- HEADER COMPATTO CON NAVIGAZIONE A TAB -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/90 bg-[#090d16]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500/20 to-indigo-500/20 border border-emerald-500/40 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">
+                Quant Terminal • Primo Tiro Libero NBA 2026/27
+              </h1>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                NBA Christmas Day • 25 Dic 2026
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400">
+              Modello Blend JB (Log5 + Bayesiano) • Base 381 partite • <span class="font-mono text-slate-300">convRate: 59,0%</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Tabs di Navigazione -->
+        <nav class="flex items-center gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-800 overflow-x-auto custom-scroll">
+          <button data-tab="radar" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/>
+            </svg>
+            Radar Christmas Day (25 Dic)
+          </button>
+          <button data-tab="mm" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-slate-200 border border-transparent">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941"/>
+            </svg>
+            Grafici &amp; Curva Equity
+          </button>
+          <button data-tab="sim" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-slate-200 border border-transparent">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5"/>
+            </svg>
+            Simulatore Matchup Log5
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENITORE PRINCIPALE -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- GRIGLIA KPI SUPERIORI (Sempre Visibile) -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <span>Step Attuale (Stop-Loss 4)</span>
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        </div>
+        <div class="mt-2 flex items-baseline justify-between gap-2">
+          <span id="kpiStep" class="font-mono text-xl sm:text-2xl font-bold text-white tabular-nums">Step 1/4</span>
+          <span id="kpiStake" class="font-mono text-sm font-bold text-amber-400 tabular-nums">10,00 €</span>
+        </div>
+        <p class="mt-1 text-[11px] text-slate-500 font-mono tabular-nums">Esp. max ciclo: 190,82 €</p>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <span>Equity Attuale (€)</span>
+          <span id="kpiWinRateTag" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">HR 64,7%</span>
+        </div>
+        <div class="mt-2 flex items-baseline justify-between gap-2">
+          <span id="kpiEquity" class="font-mono text-xl sm:text-2xl font-bold text-emerald-400 tabular-nums">+90,28 €</span>
+          <span id="kpiCycles" class="font-mono text-xs text-slate-400 tabular-nums">11 cicli</span>
+        </div>
+        <p class="mt-1 text-[11px] text-slate-500">Target utile netto: <span class="font-mono text-slate-300">+8,20 €</span>/ciclo</p>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <span>Hit Rate Modello Blend JB</span>
+          <span class="text-emerald-400">★</span>
+        </div>
+        <div class="mt-2 flex items-baseline justify-between gap-2">
+          <span class="font-mono text-xl sm:text-2xl font-bold text-emerald-400 tabular-nums">60,0%</span>
+          <span id="kpiTierS" class="font-mono text-xs text-amber-400 tabular-nums">0 Tier S oggi</span>
+        </div>
+        <p class="mt-1 text-[11px] text-slate-500">Tier S (Prob ≥60% + JB Fav)</p>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <span>Segnali EV+ (Oggi)</span>
+          <span class="text-indigo-400">EV</span>
+        </div>
+        <div class="mt-2 flex items-baseline justify-between gap-2">
+          <span id="kpiEvCount" class="font-mono text-xl sm:text-2xl font-bold text-indigo-300 tabular-nums">0</span>
+          <span class="font-mono text-xs text-slate-400 tabular-nums">su <span id="kpiTotalGames">5</span> gare</span>
+        </div>
+        <p class="mt-1 text-[11px] text-slate-500">Quote salvate in locale</p>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: RADAR CHRISTMAS DAY (25 DIC)                                 -->
+    <!-- =================================================================== -->
+    <section id="tab-radar" class="tab-panel space-y-4">
+      <!-- Barra Filtri & Azioni -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-900/70 border border-slate-800 rounded-2xl p-3">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">
+            Tutte (<span id="fCountAll">5</span>)
+          </button>
+          <button data-filter="blend" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-800/70 text-slate-300 hover:bg-slate-800 border border-slate-700/70">
+            Blend ≥ 58% (<span id="fCountBlend">0</span>)
+          </button>
+          <button data-filter="tierS" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-800/70 text-slate-300 hover:bg-slate-800 border border-slate-700/70">
+            Solo Tier S (<span id="fCountTierS">0</span>)
+          </button>
+        </div>
+        <div class="flex items-center gap-2 text-[11px] text-slate-400">
+          <button id="btnSyncJson" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 font-semibold transition flex items-center gap-1" title="Carica un file daily_picks.json generato dallo script Python">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+            </svg>
+            Importa daily_picks.json
+          </button>
+          <input id="jsonFileInput" type="file" accept=".json,application/json" class="hidden" />
+          <span class="hidden sm:inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Primo TL Blend</span>
+          <span class="hidden sm:inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-indigo-400"></span>Palla a Due Log5</span>
+        </div>
+      </div>
+
+      <!-- Griglia Matchup Card Compatte -->
+      <div id="radarGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: GRAFICI & CURVA EQUITY                                       -->
+    <!-- =================================================================== -->
+    <section id="tab-mm" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Curva Equity Reale -->
+        <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base font-bold text-white">Curva Equity Reale (€) — Strategia TOP 1</h2>
+              <p class="text-xs text-slate-400">Storico reale 22/11 – 14/12 (Step 1 = 10,00 €, Stop-Loss Step 4) + aggiornamenti live</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
+              11/11 cicli chiusi
+            </span>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="equityChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Grafico a Barre Confronto Hit Rate -->
+        <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+          <div class="mb-3">
+            <h2 class="text-base font-bold text-white">Confronto Hit Rate: Palla a Due (%)</h2>
+            <p class="text-xs text-slate-400">Impatto del filtro Jump Ball (Log5) sulla precisione del modello</p>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="hitRateChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Money Management Stop-Loss Step 4 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-white">Progressione Stop-Loss Step 4</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Quota media rif. <span class="font-mono text-slate-200">1,82</span> • Target ciclo <span class="font-mono text-emerald-400">+8,20 €</span></p>
+            </div>
+            <button id="btnManualResetStep" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+              Reset Step 1
+            </button>
+          </div>
+
+          <div id="stepsLadder" class="space-y-2.5"></div>
+
+          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs flex items-center justify-between">
+            <span class="text-slate-400">Esposizione massima di un ciclo:</span>
+            <span class="font-mono font-bold text-rose-400 tabular-nums">190,82 €</span>
+          </div>
+        </div>
+
+        <!-- Registro Giocate Salvate in localStorage -->
+        <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden flex flex-col">
+          <div class="px-5 py-3.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-white">Registro Giocate (salvato in locale)</h3>
+              <p class="text-[11px] text-slate-400">Gli esiti registrati dal Radar si sommano subito all'equity storica (+90,28 €).</p>
+            </div>
+            <button id="btnClearLog" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 transition">
+              Ripristina storico
+            </button>
+          </div>
+          <div class="overflow-x-auto custom-scroll flex-1">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-950/80 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
+                <tr>
+                  <th class="px-4 py-2.5">Data/Ora</th>
+                  <th class="px-4 py-2.5">Matchup</th>
+                  <th class="px-4 py-2.5">Pick</th>
+                  <th class="px-4 py-2.5 text-center">Step</th>
+                  <th class="px-4 py-2.5 text-right">Puntata</th>
+                  <th class="px-4 py-2.5 text-right">Quota</th>
+                  <th class="px-4 py-2.5 text-center">Esito</th>
+                  <th class="px-4 py-2.5 text-right">P&amp;L</th>
+                  <th class="px-4 py-2.5 text-right">Equity</th>
+                </tr>
+              </thead>
+              <tbody id="logTableBody" class="divide-y divide-slate-800/70 font-mono tabular-nums"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: SIMULATORE MATCHUP (LOG5 + BAYES)                            -->
+    <!-- =================================================================== -->
+    <section id="tab-sim" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Controlli Input -->
+        <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-white">Simulatore Matchup H2H</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Calcola istantaneamente la probabilità Blend JB tra qualsiasi coppia di franchigie NBA.</p>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label for="simAway" class="block text-xs font-semibold text-slate-300 mb-1">Squadra Ospite (Trasferta)</label>
+              <select id="simAway" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+            </div>
+            <div>
+              <label for="simHome" class="block text-xs font-semibold text-slate-300 mb-1">Squadra di Casa (Home)</label>
+              <select id="simHome" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+            </div>
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <div>
+                <label for="simOddAway" class="block text-[11px] font-semibold text-slate-400 mb-1">Quota Ospite (Book)</label>
+                <input id="simOddAway" type="number" step="0.01" min="1.01" value="1.82" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 font-mono text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 tabular-nums" />
+              </div>
+              <div>
+                <label for="simOddHome" class="block text-[11px] font-semibold text-slate-400 mb-1">Quota Casa (Book)</label>
+                <input id="simOddHome" type="number" step="0.01" min="1.01" value="1.82" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 font-mono text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 tabular-nums" />
+              </div>
+            </div>
+          </div>
+
+          <button id="btnSwapTeams" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+            ⇄ Inverti Casa / Ospite
+          </button>
+
+          <!-- Box Formula -->
+          <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-mono text-slate-400 space-y-1">
+            <div class="text-indigo-300 font-bold mb-1">Motore Matematico Attivo:</div>
+            <div>P_JB = (pA*(1-pB)) / (pA*(1-pB) + pB*(1-pA))</div>
+            <div>P_FT_Bayes = P_JB*0.59 + (1-P_JB)*0.41</div>
+            <div class="text-emerald-300">P_Final = 0.65*P_FT_Emp + 0.35*P_FT_Bayes</div>
+          </div>
+        </div>
+
+        <!-- Output Analitico Simulatore -->
+        <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-5" id="simResultBox">
+          <!-- Popolato dinamicamente via JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- CONTENITORE TOAST -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. DATABASE AGGREGATO 30 SQUADRE NBA (381 PARTITE · 2026/27)
+    // =========================================================================
+    const NBA_TEAMS = {
+      SAS: { name: 'San Antonio Spurs',       center: 'V. Wembanyama',     p_ft_tot: 0.778, p_ft_home: 0.800, p_ft_away: 0.750, p_jb: 0.74 },
+      HOU: { name: 'Houston Rockets',         center: 'A. Sengun',         p_ft_tot: 0.692, p_ft_home: 0.714, p_ft_away: 0.667, p_jb: 0.60 },
+      LAL: { name: 'Los Angeles Lakers',      center: 'A. Davis',          p_ft_tot: 0.680, p_ft_home: 0.700, p_ft_away: 0.650, p_jb: 0.58 },
+      OKC: { name: 'Oklahoma City Thunder',   center: 'C. Holmgren',       p_ft_tot: 0.667, p_ft_home: 0.692, p_ft_away: 0.640, p_jb: 0.63 },
+      PHI: { name: 'Philadelphia 76ers',      center: 'J. Embiid',         p_ft_tot: 0.619, p_ft_home: 0.640, p_ft_away: 0.590, p_jb: 0.57 },
+      WAS: { name: 'Washington Wizards',      center: 'A. Sarr',           p_ft_tot: 0.619, p_ft_home: 0.630, p_ft_away: 0.600, p_jb: 0.49 },
+      CLE: { name: 'Cleveland Cavaliers',     center: 'J. Allen',          p_ft_tot: 0.600, p_ft_home: 0.636, p_ft_away: 0.556, p_jb: 0.56 },
+      NYK: { name: 'New York Knicks',         center: 'K. Towns',          p_ft_tot: 0.591, p_ft_home: 0.625, p_ft_away: 0.550, p_jb: 0.56 },
+      DEN: { name: 'Denver Nuggets',          center: 'N. Jokic',          p_ft_tot: 0.579, p_ft_home: 0.610, p_ft_away: 0.545, p_jb: 0.54 },
+      ORL: { name: 'Orlando Magic',           center: 'W. Carter Jr.',     p_ft_tot: 0.565, p_ft_home: 0.583, p_ft_away: 0.545, p_jb: 0.52 },
+      MIA: { name: 'Miami Heat',              center: 'B. Adebayo',        p_ft_tot: 0.560, p_ft_home: 0.590, p_ft_away: 0.525, p_jb: 0.55 },
+      MIN: { name: 'Minnesota Timberwolves',  center: 'R. Gobert',         p_ft_tot: 0.550, p_ft_home: 0.580, p_ft_away: 0.520, p_jb: 0.62 },
+      BOS: { name: 'Boston Celtics',          center: 'K. Porzingis',      p_ft_tot: 0.545, p_ft_home: 0.575, p_ft_away: 0.515, p_jb: 0.58 },
+      MEM: { name: 'Memphis Grizzlies',       center: 'Z. Edey',           p_ft_tot: 0.540, p_ft_home: 0.570, p_ft_away: 0.510, p_jb: 0.64 },
+      LAC: { name: 'LA Clippers',             center: 'I. Zubac',          p_ft_tot: 0.538, p_ft_home: 0.565, p_ft_away: 0.510, p_jb: 0.55 },
+      DAL: { name: 'Dallas Mavericks',        center: 'D. Lively II',      p_ft_tot: 0.524, p_ft_home: 0.550, p_ft_away: 0.495, p_jb: 0.54 },
+      MIL: { name: 'Milwaukee Bucks',         center: 'B. Lopez',          p_ft_tot: 0.515, p_ft_home: 0.545, p_ft_away: 0.485, p_jb: 0.53 },
+      SAC: { name: 'Sacramento Kings',        center: 'D. Sabonis',        p_ft_tot: 0.490, p_ft_home: 0.520, p_ft_away: 0.460, p_jb: 0.48 },
+      PHX: { name: 'Phoenix Suns',            center: 'J. Nurkic',         p_ft_tot: 0.480, p_ft_home: 0.510, p_ft_away: 0.450, p_jb: 0.49 },
+      ATL: { name: 'Atlanta Hawks',           center: 'C. Capela',         p_ft_tot: 0.476, p_ft_home: 0.505, p_ft_away: 0.445, p_jb: 0.51 },
+      IND: { name: 'Indiana Pacers',          center: 'M. Turner',         p_ft_tot: 0.470, p_ft_home: 0.500, p_ft_away: 0.440, p_jb: 0.50 },
+      NOP: { name: 'New Orleans Pelicans',    center: 'K. Matkovic',       p_ft_tot: 0.462, p_ft_home: 0.490, p_ft_away: 0.435, p_jb: 0.47 },
+      POR: { name: 'Portland Trail Blazers',  center: 'D. Clingan',        p_ft_tot: 0.455, p_ft_home: 0.485, p_ft_away: 0.425, p_jb: 0.53 },
+      DET: { name: 'Detroit Pistons',         center: 'J. Duren',          p_ft_tot: 0.448, p_ft_home: 0.475, p_ft_away: 0.420, p_jb: 0.51 },
+      CHA: { name: 'Charlotte Hornets',       center: 'M. Diabate',        p_ft_tot: 0.440, p_ft_home: 0.468, p_ft_away: 0.412, p_jb: 0.46 },
+      BKN: { name: 'Brooklyn Nets',           center: 'N. Claxton',        p_ft_tot: 0.420, p_ft_home: 0.450, p_ft_away: 0.390, p_jb: 0.44 },
+      CHI: { name: 'Chicago Bulls',           center: 'N. Vucevic',        p_ft_tot: 0.360, p_ft_home: 0.390, p_ft_away: 0.330, p_jb: 0.43 },
+      GSW: { name: 'Golden State Warriors',   center: 'T. Jackson-Davis',  p_ft_tot: 0.360, p_ft_home: 0.385, p_ft_away: 0.335, p_jb: 0.41 },
+      TOR: { name: 'Toronto Raptors',         center: 'J. Poeltl',         p_ft_tot: 0.320, p_ft_home: 0.350, p_ft_away: 0.290, p_jb: 0.44 },
+      UTA: { name: 'Utah Jazz',               center: 'W. Kessler',        p_ft_tot: 0.259, p_ft_home: 0.290, p_ft_away: 0.228, p_jb: 0.46 }
+    };
+
+    // =========================================================================
+    // 2. FORMULA ESATTA DEL MODELLO: BLEND JB (LOG5 + BAYES, convRate = 0.59)
+    // =========================================================================
+    const CONV_RATE = 0.59;
+
+    function calcBlendJB(awayCode, homeCode) {
+      const a = NBA_TEAMS[awayCode];
+      const h = NBA_TEAMS[homeCode];
+
+      // Probabilità Empirica 1° Tiro Libero (peso 60% totale + 40% casa/trasferta)
+      const rawA = 0.60 * a.p_ft_tot + 0.40 * a.p_ft_away;
+      const rawH = 0.60 * h.p_ft_tot + 0.40 * h.p_ft_home;
+      const pFtEmpA = rawA / (rawA + rawH);
+      const pFtEmpH = 1 - pFtEmpA;
+
+      // Probabilità Palla a Due (Log5)
+      const numJB_A = a.p_jb * (1 - h.p_jb);
+      const denJB = numJB_A + h.p_jb * (1 - a.p_jb);
+      const pJbA = numJB_A / denJB;
+      const pJbH = 1 - pJbA;
+
+      // Probabilità Bayesiana da JB (convRate = 0.59)
+      const pFtBayesA = pJbA * CONV_RATE + (1 - pJbA) * (1 - CONV_RATE);
+      const pFtBayesH = 1 - pFtBayesA;
+
+      // Blend Finale (65% Empirica + 35% Bayesiana JB)
+      const pFinalA = 0.65 * pFtEmpA + 0.35 * pFtBayesA;
+      const pFinalH = 1 - pFinalA;
+
+      const pickSide = pFinalA >= pFinalH ? 'away' : 'home';
+      const pickTeam = pickSide === 'away' ? awayCode : homeCode;
+      const pMax = Math.max(pFinalA, pFinalH);
+      const pJbFav = pickSide === 'away' ? pJbA : pJbH;
+
+      let tier = 'PASSA';
+      if (pMax >= 0.60 && pJbFav >= 0.52) tier = 'TIER S';
+      else if (pMax >= 0.58) tier = 'BLEND >=58%';
+
+      return {
+        pFtEmpA, pFtEmpH,
+        pJbA, pJbH,
+        pFtBayesA, pFtBayesH,
+        pFinalA, pFinalH,
+        pickSide, pickTeam, pMax, pJbFav,
+        fairOddA: 1 / pFinalA,
+        fairOddH: 1 / pFinalH,
+        tier
+      };
+    }
+
+    // =========================================================================
+    // 3. PROGRESSIONE STOP-LOSS STEP 4 & STATO
+    // =========================================================================
+    const STEPS = [
+      { step: 1, stake: 10.00, cumulated: 10.00 },
+      { step: 2, stake: 22.20, cumulated: 32.20 },
+      { step: 3, stake: 49.27, cumulated: 81.47 },
+      { step: 4, stake: 109.35, cumulated: 190.82 }
+    ];
+
+    const STORAGE_KEY = 'nba_quant_terminal_xmas_2026_v2';
+
+    // Storico Equity Reale (22/11 – 14/12/2026)
+    const BASE_EQUITY_LABELS = ["22/11", "23/11", "25/11", "27/11", "29/11", "30/11", "01/12", "02/12", "03/12", "04/12", "07/12", "08/12", "10/12", "11/12", "12/12", "13/12", "14/12"];
+    const BASE_EQUITY_VALUES = [-10.00, -32.23, 8.28, 16.48, 24.68, 14.68, 32.88, 22.88, 41.08, 49.28, 39.28, 57.48, 65.68, 73.88, 82.08, 72.08, 90.28];
+    const BASE_EQUITY = 90.28;
+    const BASE_CYCLES = 11;
+
+    // Dati Confronto Hit Rate (Grafico a barre)
+    const HIT_RATE_LABELS = ["Modello Base (Senza JB)", "Tutte (>=50%)", "Fascia B (>=55.5%)", "Fascia A (>=58%)", "Fascia A+ (>=60%)", "Tier S (Prob+JB)"];
+    const HIT_RATE_VALUES = [48.7, 53.1, 54.1, 57.8, 59.3, 60.0];
+
+    let appState = {
+      currentStep: 1,
+      equity: BASE_EQUITY,
+      cyclesClosed: BASE_CYCLES,
+      activeFilter: 'all',
+      logs: [],
+      customOdds: {}
+    };
+
+    // 5 PARTITE UFFICIALI NBA CHRISTMAS DAY — 25 DICEMBRE 2026
+    const matchups = [
+      { id: 'SAS-NYK', time: '18:00 CET', arena: 'Madison Square Garden, New York', stateLabel: 'In corso (Q1)', live: true, away: 'SAS', home: 'NYK', oddAway: 1.82, oddHome: 1.90, status: 'idle' },
+      { id: 'MIA-BOS', time: '20:30 CET', arena: 'TD Garden, Boston', stateLabel: 'In programma', live: false, away: 'MIA', home: 'BOS', oddAway: 1.88, oddHome: 1.76, status: 'idle' },
+      { id: 'PHI-LAL', time: '23:00 CET', arena: 'Crypto.com Arena, Los Angeles', stateLabel: 'In programma', live: false, away: 'PHI', home: 'LAL', oddAway: 1.82, oddHome: 1.82, status: 'idle' },
+      { id: 'OKC-MIN', time: '02:00 CET (26 Dic)', arena: 'Target Center, Minneapolis', stateLabel: 'In programma', live: false, away: 'OKC', home: 'MIN', oddAway: 1.86, oddHome: 1.78, status: 'idle' },
+      { id: 'DEN-GSW', time: '04:30 CET (26 Dic)', arena: 'Chase Center, San Francisco', stateLabel: 'In programma', live: false, away: 'DEN', home: 'GSW', oddAway: 1.78, oddHome: 1.86, status: 'idle' }
+    ];
+
+    let equityChart = null;
+    let hitRateChart = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState.currentStep = parsed.currentStep || 1;
+          appState.equity = typeof parsed.equity === 'number' ? parsed.equity : BASE_EQUITY;
+          appState.cyclesClosed = typeof parsed.cyclesClosed === 'number' ? parsed.cyclesClosed : BASE_CYCLES;
+          appState.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
+          appState.customOdds = parsed.customOdds || {};
+          matchups.forEach(m => {
+            if (appState.customOdds[m.id]) {
+              if (typeof appState.customOdds[m.id].away === 'number') m.oddAway = appState.customOdds[m.id].away;
+              if (typeof appState.customOdds[m.id].home === 'number') m.oddHome = appState.customOdds[m.id].home;
+            }
+          });
+        }
+      } catch (e) { /* ignore */ }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          currentStep: appState.currentStep,
+          equity: appState.equity,
+          cyclesClosed: appState.cyclesClosed,
+          logs: appState.logs,
+          customOdds: appState.customOdds
+        }));
+      } catch (e) { /* ignore */ }
+    }
+
+    // Utility formattazione
+    const fmtEur = (n, showSign = false) => `${showSign && n >= 0 ? '+' : ''}${n.toFixed(2).replace('.', ',')} €`;
+    const fmtPct = (n, showSign = false) => `${showSign && n >= 0 ? '+' : ''}${n.toFixed(1).replace('.', ',')}%`;
+    const calcEV = (prob01, odd) => (!odd || odd <= 1) ? -100 : (prob01 * odd - 1) * 100;
+    const activeStake = () => (STEPS.find(s => s.step === appState.currentStep) || STEPS[0]).stake;
+
+    function notify(msg, tone = 'emerald') {
+      const box = document.getElementById('toastContainer');
+      const colors = {
+        emerald: 'bg-slate-900 border-emerald-500/50 text-emerald-200',
+        amber: 'bg-slate-900 border-amber-500/50 text-amber-200',
+        red: 'bg-slate-900 border-rose-500/50 text-rose-200'
+      };
+      const el = document.createElement('div');
+      el.className = `toast-anim px-4 py-2.5 rounded-xl border shadow-2xl text-xs font-semibold ${colors[tone] || colors.emerald}`;
+      el.innerHTML = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.2s ease';
+        setTimeout(() => el.remove(), 220);
+      }, 3000);
+    }
+
+    // =========================================================================
+    // 4. RENDERING KPI E RADAR GIORNALIERO
+    // =========================================================================
+    function renderKPIs() {
+      const enriched = matchups.map(m => ({ ...m, calc: calcBlendJB(m.away, m.home) }));
+      const tierSCount = enriched.filter(x => x.calc.tier === 'TIER S').length;
+      const blendCount = enriched.filter(x => x.calc.tier !== 'PASSA').length;
+      const evCount = enriched.filter(x => {
+        const favOdd = x.calc.pickSide === 'away' ? x.oddAway : x.oddHome;
+        return calcEV(x.calc.pMax, favOdd) > 0;
+      }).length;
+
+      document.getElementById('kpiStep').textContent = `Step ${appState.currentStep}/4`;
+      document.getElementById('kpiStake').textContent = fmtEur(activeStake());
+      document.getElementById('kpiEquity').textContent = fmtEur(appState.equity, true);
+      document.getElementById('kpiEquity').className = `font-mono text-xl sm:text-2xl font-bold tabular-nums ${appState.equity >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      document.getElementById('kpiCycles').textContent = `${appState.cyclesClosed} cicli`;
+
+      const totalHistGames = 17 + appState.logs.length;
+      const totalHistWins = 11 + appState.logs.filter(l => l.result === 'VINTA').length;
+      const hr = ((totalHistWins / totalHistGames) * 100).toFixed(1).replace('.', ',') + '%';
+      document.getElementById('kpiWinRateTag').textContent = `HR ${hr}`;
+
+      document.getElementById('kpiTierS').textContent = `${tierSCount} Tier S oggi`;
+      document.getElementById('kpiEvCount').textContent = evCount;
+      document.getElementById('kpiTotalGames').textContent = matchups.length;
+
+      document.getElementById('fCountAll').textContent = matchups.length;
+      document.getElementById('fCountBlend').textContent = blendCount;
+      document.getElementById('fCountTierS').textContent = tierSCount;
+    }
+
+    function renderRadar() {
+      const grid = document.getElementById('radarGrid');
+      const list = matchups
+        .map(m => ({ ...m, calc: calcBlendJB(m.away, m.home) }))
+        .filter(x => {
+          if (appState.activeFilter === 'tierS') return x.calc.tier === 'TIER S';
+          if (appState.activeFilter === 'blend') return x.calc.tier !== 'PASSA';
+          return true;
+        })
+        .sort((a, b) => b.calc.pMax - a.calc.pMax);
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-sm text-slate-400">Nessuna partita corrisponde al filtro selezionato.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(m => {
+        const c = m.calc;
+        const tA = NBA_TEAMS[m.away];
+        const tH = NBA_TEAMS[m.home];
+        const favAway = c.pickSide === 'away';
+        const favOdd = favAway ? m.oddAway : m.oddHome;
+        const favEv = calcEV(c.pMax, favOdd);
+
+        const tierBadge = c.tier === 'TIER S'
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">TIER S</span>`
+          : c.tier === 'BLEND >=58%'
+            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/40">BLEND ≥58%</span>`
+            : `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-slate-800 text-slate-400 border border-slate-700">PASSA</span>`;
+
+        const liveBadge = m.live
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>${m.stateLabel}</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-slate-800/80 text-slate-400 border border-slate-700/70">${m.stateLabel}</span>`;
+
+        const statusBadge = m.status === 'played'
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">IN GIOCO</span>`
+          : m.status === 'win'
+            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300">PRESA</span>`
+            : m.status === 'loss'
+              ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-rose-500/20 text-rose-300">PERSA</span>`
+              : '';
+
+        return `
+          <article class="bg-slate-900 border ${m.live ? 'border-amber-500/40' : 'border-slate-800'} hover:border-slate-700 rounded-2xl p-4 flex flex-col justify-between transition">
+            <div>
+              <!-- Header card -->
+              <div class="flex items-start justify-between gap-2 text-[11px] mb-2">
+                <div>
+                  <div class="font-mono font-bold text-slate-200">${m.time}</div>
+                  <div class="text-[10px] text-slate-500">${m.arena}</div>
+                </div>
+                <div class="flex flex-col items-end gap-1">
+                  ${liveBadge}
+                  <div class="flex items-center gap-1">${statusBadge}${tierBadge}</div>
+                </div>
+              </div>
+
+              <!-- Squadre & Percentuali Blend JB -->
+              <div class="flex items-center justify-between mb-2 pt-1">
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-extrabold text-base tracking-wide ${favAway ? 'text-white' : 'text-slate-400'}">${m.away}</span>
+                    ${favAway ? '<span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">PICK</span>' : ''}
+                  </div>
+                  <div class="font-mono text-lg font-bold tabular-nums ${favAway ? 'text-emerald-400' : 'text-slate-400'}">${fmtPct(c.pFinalA * 100)}</div>
+                  <div class="text-[10px] text-slate-500 truncate max-w-[115px]">${tA.center}</div>
+                </div>
+
+                <span class="font-mono text-xs text-slate-600">@</span>
+
+                <div class="text-right">
+                  <div class="flex items-center justify-end gap-1.5">
+                    ${!favAway ? '<span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">PICK</span>' : ''}
+                    <span class="font-extrabold text-base tracking-wide ${!favAway ? 'text-white' : 'text-slate-400'}">${m.home}</span>
+                  </div>
+                  <div class="font-mono text-lg font-bold tabular-nums ${!favAway ? 'text-emerald-400' : 'text-slate-400'}">${fmtPct(c.pFinalH * 100)}</div>
+                  <div class="text-[10px] text-slate-500 truncate max-w-[115px] ml-auto">${tH.center}</div>
+                </div>
+              </div>
+
+              <!-- Barra visiva: Primo TL Blend JB -->
+              <div class="space-y-1.5 mt-2">
+                <div class="flex justify-between text-[10px] font-mono text-slate-400">
+                  <span>Blend 1° TL</span>
+                  <span class="text-emerald-300">${c.pickTeam}: ${fmtPct(c.pMax * 100)}</span>
+                </div>
+                <div class="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden flex">
+                  <div class="h-full ${favAway ? 'bg-emerald-500' : 'bg-slate-600'}" style="width:${(c.pFinalA * 100).toFixed(1)}%"></div>
+                  <div class="h-full ${!favAway ? 'bg-emerald-500' : 'bg-slate-600'}" style="width:${(c.pFinalH * 100).toFixed(1)}%"></div>
+                </div>
+
+                <!-- Barra visiva: Palla a Due Log5 -->
+                <div class="flex justify-between text-[10px] font-mono text-slate-400 pt-1">
+                  <span>Palla a Due (Log5)</span>
+                  <span class="text-indigo-300">${m.away} ${fmtPct(c.pJbA * 100)} • ${m.home} ${fmtPct(c.pJbH * 100)}</span>
+                </div>
+                <div class="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden flex">
+                  <div class="h-full bg-indigo-500" style="width:${(c.pJbA * 100).toFixed(1)}%"></div>
+                  <div class="h-full bg-indigo-900/90" style="width:${(c.pJbH * 100).toFixed(1)}%"></div>
+                </div>
+              </div>
+
+              <!-- Input Quote Inline (Ospite & Casa) + Calcolo EV% -->
+              <div class="mt-3.5 p-2.5 rounded-xl bg-slate-950 border border-slate-800/90 space-y-2">
+                <div class="grid grid-cols-2 gap-2">
+                  <div class="flex items-center justify-between gap-1">
+                    <label class="text-[10px] text-slate-400 font-mono">${m.away}:</label>
+                    <input
+                      type="number" step="0.01" min="1.01"
+                      value="${m.oddAway.toFixed(2)}"
+                      data-odd-id="${m.id}"
+                      data-side="away"
+                      class="odd-inline w-16 px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 font-mono text-xs font-bold text-white text-center focus:outline-none focus:ring-1 focus:ring-emerald-500 tabular-nums"
+                    />
+                  </div>
+                  <div class="flex items-center justify-between gap-1">
+                    <label class="text-[10px] text-slate-400 font-mono">${m.home}:</label>
+                    <input
+                      type="number" step="0.01" min="1.01"
+                      value="${m.oddHome.toFixed(2)}"
+                      data-odd-id="${m.id}"
+                      data-side="home"
+                      class="odd-inline w-16 px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 font-mono text-xs font-bold text-white text-center focus:outline-none focus:ring-1 focus:ring-emerald-500 tabular-nums"
+                    />
+                  </div>
+                </div>
+                <div class="flex items-center justify-between pt-1.5 border-t border-slate-800/80 text-[11px] font-mono tabular-nums">
+                  <span class="text-slate-400">EV Pick (${c.pickTeam}):</span>
+                  <span id="ev-badge-${m.id}" class="font-bold ${favEv > 0 ? 'text-emerald-400' : 'text-rose-400'}">
+                    EV ${fmtPct(favEv, true)}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pulsanti Rapidi -->
+            <div class="mt-3 grid grid-cols-3 gap-1.5">
+              <button data-act="play" data-id="${m.id}" class="py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 transition">
+                Registra giocata
+              </button>
+              <button data-act="win" data-id="${m.id}" class="py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition">
+                PRESA
+              </button>
+              <button data-act="loss" data-id="${m.id}" class="py-1.5 rounded-lg text-[11px] font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition">
+                PERSA
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 5. RENDERING MONEY MANAGEMENT & EQUITY CHART
+    // =========================================================================
+    function renderStepsLadder() {
+      const box = document.getElementById('stepsLadder');
+      box.innerHTML = STEPS.map(s => {
+        const isCurrent = s.step === appState.currentStep;
+        const isPast = s.step < appState.currentStep;
+        return `
+          <div class="p-3 rounded-xl border transition flex items-center justify-between ${
+            isCurrent
+              ? 'bg-amber-500/10 border-amber-500/50 shadow-sm'
+              : isPast
+                ? 'bg-rose-500/5 border-rose-500/25 opacity-80'
+                : 'bg-slate-950/70 border-slate-800'
+          }">
+            <div class="flex items-center gap-3">
+              <div class="w-7 h-7 rounded-lg font-mono text-xs font-bold flex items-center justify-center ${
+                isCurrent ? 'bg-amber-500 text-slate-950' : isPast ? 'bg-rose-500/20 text-rose-300' : 'bg-slate-800 text-slate-400'
+              }">
+                ${s.step}
+              </div>
+              <div>
+                <div class="text-xs font-bold ${isCurrent ? 'text-amber-300' : 'text-slate-200'}">
+                  Step ${s.step} ${isCurrent ? '• ATTIVO' : isPast ? '• PERSO' : ''}
+                </div>
+                <div class="text-[10px] font-mono text-slate-500 tabular-nums">Cumulato: ${fmtEur(s.cumulated)}</div>
+              </div>
+            </div>
+            <div class="text-right font-mono tabular-nums">
+              <div class="text-sm font-bold ${isCurrent ? 'text-white' : 'text-slate-300'}">${fmtEur(s.stake)}</div>
+              <div class="text-[10px] text-emerald-400">Netto +8,20 €</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderLogTable() {
+      const tbody = document.getElementById('logTableBody');
+      if (!appState.logs.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-8 text-center font-sans text-slate-500 text-xs">Nessuna giocata registrata. Usa i pulsanti <strong class="text-slate-300">Vinta</strong> o <strong class="text-slate-300">Persa</strong> dal Radar Giornaliero.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = appState.logs.slice().reverse().map(l => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="px-4 py-2.5 text-slate-400 whitespace-nowrap">${l.date}</td>
+          <td class="px-4 py-2.5 text-white font-semibold whitespace-nowrap">${l.match}</td>
+          <td class="px-4 py-2.5 text-emerald-300 font-bold">${l.pick}</td>
+          <td class="px-4 py-2.5 text-center text-slate-300">${l.step}/4</td>
+          <td class="px-4 py-2.5 text-right text-slate-200">${fmtEur(l.stake)}</td>
+          <td class="px-4 py-2.5 text-right text-slate-300">${l.odd.toFixed(2)}</td>
+          <td class="px-4 py-2.5 text-center">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${l.result === 'VINTA' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">${l.result}</span>
+          </td>
+          <td class="px-4 py-2.5 text-right font-bold ${l.pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtEur(l.pnl, true)}</td>
+          <td class="px-4 py-2.5 text-right font-bold ${l.equityAfter >= 0 ? 'text-white' : 'text-rose-400'}">${fmtEur(l.equityAfter, true)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderEquityChart() {
+      const ctx = document.getElementById('equityChart').getContext('2d');
+      const labels = [...BASE_EQUITY_LABELS, ...appState.logs.map((l, i) => `Live #${i + 1} ${l.pick}`)];
+      const dataPts = [...BASE_EQUITY_VALUES, ...appState.logs.map(l => Number(l.equityAfter.toFixed(2)))];
+
+      if (equityChart) equityChart.destroy();
+
+      equityChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Equity (€)',
+            data: dataPts,
+            borderColor: '#10b981',
+            backgroundColor: 'rgba(16, 185, 129, 0.12)',
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.28,
+            pointRadius: 3.5,
+            pointBackgroundColor: dataPts.map((_, i) => i >= BASE_EQUITY_LABELS.length ? '#f59e0b' : '#10b981'),
+            pointBorderColor: '#090d16',
+            pointBorderWidth: 1.5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              borderColor: '#334155',
+              borderWidth: 1,
+              titleColor: '#e2e8f0',
+              bodyColor: '#34d399',
+              callbacks: {
+                label: (ctx) => ` Equity: ${fmtEur(ctx.parsed.y, true)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: 'rgba(30, 41, 59, 0.4)' },
+              ticks: { color: '#94a3b8', font: { family: 'JetBrains Mono', size: 10 }, maxRotation: 45 }
+            },
+            y: {
+              grid: { color: 'rgba(30, 41, 59, 0.5)' },
+              ticks: {
+                color: '#94a3b8',
+                font: { family: 'JetBrains Mono', size: 10 },
+                callback: (v) => `${v} €`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderHitRateChart() {
+      const ctx = document.getElementById('hitRateChart').getContext('2d');
+      if (hitRateChart) hitRateChart.destroy();
+
+      hitRateChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: HIT_RATE_LABELS,
+          datasets: [{
+            label: 'Hit Rate (%)',
+            data: HIT_RATE_VALUES,
+            backgroundColor: [
+              'rgba(100, 116, 139, 0.65)',
+              'rgba(99, 102, 241, 0.6)',
+              'rgba(99, 102, 241, 0.78)',
+              'rgba(16, 185, 129, 0.7)',
+              'rgba(16, 185, 129, 0.85)',
+              'rgba(245, 158, 11, 0.9)'
+            ],
+            borderColor: [
+              '#64748b', '#6366f1', '#818cf8', '#10b981', '#34d399', '#fbbf24'
+            ],
+            borderWidth: 1.5,
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              borderColor: '#334155',
+              borderWidth: 1,
+              titleColor: '#e2e8f0',
+              bodyColor: '#a5b4fc',
+              callbacks: {
+                label: (ctx) => ` Hit Rate: ${ctx.parsed.y.toFixed(1).replace('.', ',')}%`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: '#94a3b8', font: { family: 'Inter', size: 10 }, maxRotation: 25 }
+            },
+            y: {
+              min: 40,
+              max: 65,
+              grid: { color: 'rgba(30, 41, 59, 0.5)' },
+              ticks: {
+                color: '#94a3b8',
+                font: { family: 'JetBrains Mono', size: 10 },
+                callback: (v) => `${v}%`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 6. SIMULATORE MATCHUP (LOG5 + BAYES)
+    // =========================================================================
+    function initSimulator() {
+      const codes = Object.keys(NBA_TEAMS).sort();
+      const opts = codes.map(c => `<option value="${c}">${c} — ${NBA_TEAMS[c].name} (${NBA_TEAMS[c].center})</option>`).join('');
+      document.getElementById('simAway').innerHTML = opts;
+      document.getElementById('simHome').innerHTML = opts;
+      document.getElementById('simAway').value = 'SAS';
+      document.getElementById('simHome').value = 'UTA';
+      renderSimulator();
+    }
+
+    function renderSimulator() {
+      const away = document.getElementById('simAway').value;
+      const home = document.getElementById('simHome').value;
+      const oddA = parseFloat(document.getElementById('simOddAway').value) || 1.82;
+      const oddH = parseFloat(document.getElementById('simOddHome').value) || 1.82;
+      const box = document.getElementById('simResultBox');
+
+      if (away === home) {
+        box.innerHTML = `<div class="h-full flex items-center justify-center text-sm text-amber-300">Seleziona due squadre NBA diverse per simulare il matchup.</div>`;
+        return;
+      }
+
+      const tA = NBA_TEAMS[away];
+      const tH = NBA_TEAMS[home];
+      const c = calcBlendJB(away, home);
+      const evA = calcEV(c.pFinalA, oddA);
+      const evH = calcEV(c.pFinalH, oddH);
+
+      const tierClass = c.tier === 'TIER S'
+        ? 'bg-amber-500/15 text-amber-300 border-amber-500/40'
+        : c.tier === 'BLEND >=58%'
+          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+          : 'bg-slate-800 text-slate-300 border-slate-700';
+
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Output Previsionale Blend JB</p>
+            <h3 class="text-xl font-extrabold text-white mt-0.5">${away} @ ${home}</h3>
+          </div>
+          <span class="px-3 py-1 rounded-full font-mono text-xs font-bold border ${tierClass}">${c.tier} • PICK ${c.pickTeam}</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <!-- Ospite -->
+          <div class="p-4 rounded-xl bg-slate-950 border ${c.pickSide === 'away' ? 'border-emerald-500/40' : 'border-slate-800'} space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-white text-sm">${away} (Ospite)</span>
+              <span class="font-mono text-xl font-bold tabular-nums ${c.pickSide === 'away' ? 'text-emerald-400' : 'text-slate-300'}">${fmtPct(c.pFinalA * 100)}</span>
+            </div>
+            <div class="text-[11px] text-slate-400 space-y-1 font-mono tabular-nums">
+              <div class="flex justify-between"><span>1° TL Totale / Trasf:</span><span class="text-slate-200">${fmtPct(tA.p_ft_tot * 100)} / ${fmtPct(tA.p_ft_away * 100)}</span></div>
+              <div class="flex justify-between"><span>Palla a Due Log5:</span><span class="text-indigo-300">${fmtPct(c.pJbA * 100)}</span></div>
+              <div class="flex justify-between"><span>Bayesiana JB (59%):</span><span class="text-slate-200">${fmtPct(c.pFtBayesA * 100)}</span></div>
+              <div class="flex justify-between"><span>Fair Odds (Quota Min):</span><span class="text-amber-300">${c.fairOddA.toFixed(2)}</span></div>
+              <div class="flex justify-between pt-1 border-t border-slate-800"><span>EV% a quota ${oddA.toFixed(2)}:</span><span class="font-bold ${evA > 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtPct(evA, true)}</span></div>
+            </div>
+          </div>
+
+          <!-- Casa -->
+          <div class="p-4 rounded-xl bg-slate-950 border ${c.pickSide === 'home' ? 'border-emerald-500/40' : 'border-slate-800'} space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-white text-sm">${home} (Casa)</span>
+              <span class="font-mono text-xl font-bold tabular-nums ${c.pickSide === 'home' ? 'text-emerald-400' : 'text-slate-300'}">${fmtPct(c.pFinalH * 100)}</span>
+            </div>
+            <div class="text-[11px] text-slate-400 space-y-1 font-mono tabular-nums">
+              <div class="flex justify-between"><span>1° TL Totale / Casa:</span><span class="text-slate-200">${fmtPct(tH.p_ft_tot * 100)} / ${fmtPct(tH.p_ft_home * 100)}</span></div>
+              <div class="flex justify-between"><span>Palla a Due Log5:</span><span class="text-indigo-300">${fmtPct(c.pJbH * 100)}</span></div>
+              <div class="flex justify-between"><span>Bayesiana JB (59%):</span><span class="text-slate-200">${fmtPct(c.pFtBayesH * 100)}</span></div>
+              <div class="flex justify-between"><span>Fair Odds (Quota Min):</span><span class="text-amber-300">${c.fairOddH.toFixed(2)}</span></div>
+              <div class="flex justify-between pt-1 border-t border-slate-800"><span>EV% a quota ${oddH.toFixed(2)}:</span><span class="font-bold ${evH > 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtPct(evH, true)}</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-xs text-indigo-200">
+          Duello ai blocchi (Palla a Due): <strong>${tA.center}</strong> (${away}) vs <strong>${tH.center}</strong> (${home}).
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. GESTIONE EVENTI GLOBALI
+    // =========================================================================
+    function refreshUI() {
+      renderKPIs();
+      renderRadar();
+      renderStepsLadder();
+      renderLogTable();
+      renderEquityChart();
+      renderHitRateChart();
+    }
+
+    // Switch Tab
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          const active = b.dataset.tab === target;
+          b.className = `tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 border ${
+            active
+              ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+              : 'text-slate-400 hover:text-slate-200 border-transparent'
+          }`;
+        });
+        document.querySelectorAll('.tab-panel').forEach(p => {
+          p.classList.toggle('hidden', p.id !== `tab-${target}`);
+        });
+        if (target === 'mm') {
+          renderEquityChart();
+          renderHitRateChart();
+        }
+      });
+    });
+
+    // Filtri Radar
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        appState.activeFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          const active = b.dataset.filter === appState.activeFilter;
+          b.className = `filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition border ${
+            active
+              ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40'
+              : 'bg-slate-800/70 text-slate-300 hover:bg-slate-800 border-slate-700/70'
+          }`;
+        });
+        renderRadar();
+      });
+    });
+
+    // Modifica inline quote su Radar + salvataggio in localStorage
+    document.addEventListener('input', (e) => {
+      if (e.target.classList.contains('odd-inline')) {
+        const id = e.target.dataset.oddId;
+        const side = e.target.dataset.side;
+        const val = parseFloat(e.target.value);
+        const m = matchups.find(x => x.id === id);
+        if (!m || isNaN(val)) return;
+        if (side === 'away') m.oddAway = val;
+        else m.oddHome = val;
+
+        appState.customOdds[id] = { away: m.oddAway, home: m.oddHome };
+        saveState();
+
+        const c = calcBlendJB(m.away, m.home);
+        const favOdd = c.pickSide === 'away' ? m.oddAway : m.oddHome;
+        const ev = calcEV(c.pMax, favOdd);
+        const badge = document.getElementById(`ev-badge-${id}`);
+        if (badge) {
+          badge.textContent = `EV ${fmtPct(ev, true)}`;
+          badge.className = `font-bold ${ev > 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+        }
+        renderKPIs();
+      }
+    });
+
+    // Azioni Gioca / Vinta / Persa su Radar
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-act]');
+      if (!btn) return;
+      const act = btn.dataset.act;
+      const m = matchups.find(x => x.id === btn.dataset.id);
+      if (!m) return;
+
+      const c = calcBlendJB(m.away, m.home);
+      const stake = activeStake();
+      const odd = c.pickSide === 'away' ? m.oddAway : m.oddHome;
+      const nowStr = new Date().toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+      if (act === 'play') {
+        m.status = 'played';
+        notify(`Giocata marcata: <strong>${c.pickTeam}</strong> (${m.away}@${m.home}) • Step ${appState.currentStep} (${fmtEur(stake)})`, 'amber');
+        renderRadar();
+        return;
+      }
+
+      if (act === 'win') {
+        const pnl = stake * (odd - 1);
+        appState.equity += pnl;
+        appState.cyclesClosed += 1;
+        appState.logs.push({
+          date: nowStr,
+          match: `${m.away}@${m.home}`,
+          pick: c.pickTeam,
+          step: appState.currentStep,
+          stake,
+          odd,
+          result: 'VINTA',
+          pnl,
+          equityAfter: appState.equity
+        });
+        appState.currentStep = 1;
+        m.status = 'win';
+        saveState();
+        notify(`<strong>VINTA!</strong> +${pnl.toFixed(2).replace('.', ',')} € • Ciclo chiuso, rientro a Step 1.`, 'emerald');
+        refreshUI();
+        return;
+      }
+
+      if (act === 'loss') {
+        const pnl = -stake;
+        appState.equity += pnl;
+        const hitStopLoss = appState.currentStep >= 4;
+        appState.logs.push({
+          date: nowStr,
+          match: `${m.away}@${m.home}`,
+          pick: c.pickTeam,
+          step: appState.currentStep,
+          stake,
+          odd,
+          result: 'PERSA',
+          pnl,
+          equityAfter: appState.equity
+        });
+        if (hitStopLoss) {
+          appState.currentStep = 1;
+          notify(`<strong>STOP-LOSS STEP 4!</strong> (${fmtEur(pnl)}) • Reset automatico a Step 1.`, 'red');
+        } else {
+          appState.currentStep += 1;
+          notify(`<strong>PERSA</strong> (${fmtEur(pnl)}) • Prossimo Step: <strong>Step ${appState.currentStep} (${fmtEur(activeStake())})</strong>.`, 'red');
+        }
+        m.status = 'loss';
+        saveState();
+        refreshUI();
+      }
+    });
+
+    // Reset Step manuale
+    document.getElementById('btnManualResetStep').addEventListener('click', () => {
+      appState.currentStep = 1;
+      saveState();
+      notify('Progressione riportata allo <strong>Step 1 (10,00 €)</strong>.', 'amber');
+      refreshUI();
+    });
+
+    // Ripristina storico base
+    document.getElementById('btnClearLog').addEventListener('click', () => {
+      appState.logs = [];
+      appState.equity = BASE_EQUITY;
+      appState.cyclesClosed = BASE_CYCLES;
+      appState.currentStep = 1;
+      matchups.forEach(m => m.status = 'idle');
+      saveState();
+      notify('Storico riportato alla baseline reale (+90,28 €).', 'amber');
+      refreshUI();
+    });
+
+    // Eventi Simulatore
+    ['simAway', 'simHome', 'simOddAway', 'simOddHome'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderSimulator);
+    });
+    document.getElementById('btnSwapTeams').addEventListener('click', () => {
+      const a = document.getElementById('simAway').value;
+      const h = document.getElementById('simHome').value;
+      document.getElementById('simAway').value = h;
+      document.getElementById('simHome').value = a;
+      renderSimulator();
+    });
+
+    // Avvio
+    // =========================================================================
+    // 8. SINCRONIZZAZIONE AUTOMATICA CON PYTHON (daily_picks.json)
+    // =========================================================================
+    function applyDailyPicksPayload(payload, sourceLabel = 'daily_picks.json') {
+      if (!payload || !Array.isArray(payload.matchups) || !payload.matchups.length) {
+        notify('Il file JSON non contiene un array <strong>matchups</strong> valido.', 'red');
+        return;
+      }
+
+      // Aggiorna eventuali statistiche squadre fornite da Python
+      if (payload.teams && typeof payload.teams === 'object') {
+        Object.keys(payload.teams).forEach(code => {
+          if (NBA_TEAMS[code]) {
+            NBA_TEAMS[code] = { ...NBA_TEAMS[code], ...payload.teams[code] };
+          }
+        });
+      }
+
+      // Sostituisce la lista partite con le proposte di giornata
+      matchups.length = 0;
+      payload.matchups.forEach(item => {
+        const saved = appState.customOdds[item.id];
+        matchups.push({
+          id: item.id || `${item.away}-${item.home}`,
+          time: item.time || 'Orario N/D',
+          arena: item.arena || '',
+          stateLabel: item.stateLabel || 'In programma',
+          live: Boolean(item.live),
+          away: item.away,
+          home: item.home,
+          oddAway: saved && typeof saved.away === 'number' ? saved.away : (Number(item.oddAway) || 1.82),
+          oddHome: saved && typeof saved.home === 'number' ? saved.home : (Number(item.oddHome) || 1.82),
+          status: item.status || 'idle'
+        });
+      });
+
+      refreshUI();
+      const dateTag = payload.date ? ` (${payload.date})` : '';
+      notify(`Sincronizzate <strong>${matchups.length} partite</strong> da <strong>${sourceLabel}</strong>${dateTag}.`, 'emerald');
+    }
+
+    async function tryAutoFetchDailyPicks() {
+      // Funziona automaticamente quando ospitata su GitHub Pages / server HTTP
+      if (window.location.protocol === 'file:') return;
+      try {
+        const res = await fetch(`./daily_picks.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const payload = await res.json();
+        applyDailyPicksPayload(payload, 'Auto-Sync');
+      } catch (e) {
+        // Fallback silenzioso ai dati integrati nella dashboard
+      }
+    }
+
+    document.getElementById('btnSyncJson').addEventListener('click', () => {
+      document.getElementById('jsonFileInput').click();
+    });
+
+    document.getElementById('jsonFileInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const payload = JSON.parse(String(reader.result));
+          applyDailyPicksPayload(payload, file.name);
+        } catch (err) {
+          notify('Errore nella lettura del JSON: verifica il formato.', 'red');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    loadState();
+    initSimulator();
+    refreshUI();
+    tryAutoFetchDailyPicks();
+
+    // Registrazione Service Worker per installazione PWA su Android e iOS
+    if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

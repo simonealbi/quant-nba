@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-27",
+  "updatedAt": "27/12/2026 12:03 CET",
+  "matchups": [
+    {
+      "id": "SAS-NYK",
+      "time": "18:00 CET",
+      "arena": "Madison Square Garden, New York",
+      "stateLabel": "In programma",
+      "live": false,
+      "away": "SAS",
+      "home": "NYK",
+      "oddAway": 1.82,
+      "oddHome": 1.9,
+      "status": "idle"
+    },
+    {
+      "id": "MIA-BOS",
+      "time": "20:30 CET",
+      "arena": "TD Garden, Boston",
+      "stateLabel": "In programma",
+      "live": false,
+      "away": "MIA",
+      "home": "BOS",
+      "oddAway": 1.88,
+      "oddHome": 1.76,
+      "status": "idle"
+    },
+    {
+      "id": "PHI-LAL",
+      "time": "23:00 CET",
+      "arena": "Crypto.com Arena, Los Angeles",
+      "stateLabel": "In programma",
+      "live": false,
+      "away": "PHI",
+      "home": "LAL",
+      "oddAway": 1.82,
+      "oddHome": 1.82,
+      "status": "idle"
+    },
+    {
+      "id": "OKC-MIN",
+      "time": "02:00 CET",
+      "arena": "Target Center, Minneapolis",
+      "stateLabel": "In programma",
+      "live": false,
+      "away": "OKC",
+      "home": "MIN",
+      "oddAway": 1.86,
+      "oddHome": 1.78,
+      "status": "idle"
+    },
+    {
+      "id": "DEN-GSW",
+      "time": "04:30 CET",
+      "arena": "Chase Center, San Francisco",
+      "stateLabel": "In programma",
+      "live": false,
+      "away": "DEN",
+      "home": "GSW",
+      "oddAway": 1.78,
+      "oddHome": 1.86,
+      "status": "idle"
+    }
+  ],
+  "teams": {}
+}
